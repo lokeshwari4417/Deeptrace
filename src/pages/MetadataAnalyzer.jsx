@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FileText, Download, Play, MapPin, Eye, EyeOff, AlertTriangle, Loader2 } from 'lucide-react';
 import { useForensic } from '../context/ForensicContext';
 import ModuleHeader from '../components/common/ModuleHeader';
@@ -12,19 +12,16 @@ export default function MetadataAnalyzer() {
   const { activeImage, results, recordModuleResult, addNotification } = useForensic();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [revealGps, setRevealGps] = useState(false);
+  const [gpsRevealId, setGpsRevealId] = useState(null);
 
   const data = results.metadata;
-
-  useEffect(() => {
-    setRevealGps(false);
-  }, [activeImage?.id]);
+  const revealGps = Boolean(activeImage?.id && gpsRevealId === activeImage.id);
 
   const handleAnalyze = async () => {
     if (!activeImage) return;
     setLoading(true);
     setError(null);
-    setRevealGps(false);
+    setGpsRevealId(null);
     try {
       const meta = await analyzeImageMetadata(activeImage);
       recordModuleResult('metadata', meta);
@@ -174,7 +171,7 @@ export default function MetadataAnalyzer() {
                   {data.gpsInfo.available && (
                     <button
                       type="button"
-                      onClick={() => setRevealGps((v) => !v)}
+                      onClick={() => setGpsRevealId(revealGps ? null : activeImage?.id)}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E6E2] px-3 py-1.5 text-sm font-bold text-[#E76F51] hover:bg-[#FFF4EF] cursor-pointer"
                     >
                       {revealGps ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
