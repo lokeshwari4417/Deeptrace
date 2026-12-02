@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-bg-primary: #FFFBF8;
+  --color-bg-secondary: #FFF4EF;
+  --color-bg-card: #FFFFFF;
+  --color-accent-primary: #E76F51;
+  --color-accent-secondary: #D85A75;
+  --color-lavender: #A78BFA;
+  --color-soft-pink: #F8DCE6;
+  --color-peach: #FFD6C2;
+  --color-cream: #FFF0D9;
+  --color-text-primary: #29242D;
+  --color-text-secondary: #77717D;
+  --color-border-warm: #F0E6E2;
+  --color-success: #249B72;
+  --color-warning: #E6A23C;
+  --color-danger: #DC5262;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-body);
+    background-color: #FFFBF8;
+    color: #29242D;
+    scroll-behavior: smooth;
+    font-size: 16px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #FFFBF8;
+    color: #29242D;
+    overflow-x: hidden;
+  }
+}
+
+/* Warm subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FFF4EF;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E2D5CF;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #CBB9B1;
+}
+
+/* Smooth page & card animations */
+@keyframes dtFadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dtScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: dtFadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-card-enter {
+  animation: dtScaleIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-friendly report styles */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #29242D !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-full {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
