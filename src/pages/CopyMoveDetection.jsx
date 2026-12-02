@@ -59,28 +59,28 @@ export default function CopyMoveDetection() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={CopyCheck}
         title="Copy-Move Candidate Detection"
         description="Scan for potentially duplicated regions within the same image using overlapping block features in a Web Worker."
         actions={
           activeImage && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               {!loading ? (
                 <button
                   type="button"
                   onClick={handleRun}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer"
                 >
-                  <Play className="h-4 w-4" />
+                  <Play className="h-5 w-5" />
                   {data ? 'Re-scan Image' : 'Scan for Copy-Move'}
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#EF4444] px-4 py-2 text-sm font-semibold text-white hover:bg-[#DC2626] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#DC5262] px-5 py-3 text-[15px] sm:text-base font-bold text-white hover:bg-[#C74252] transition-colors cursor-pointer"
                 >
                   <Square className="h-4 w-4" />
                   Cancel ({progress}%)
@@ -90,7 +90,7 @@ export default function CopyMoveDetection() {
                 <button
                   type="button"
                   onClick={() => downloadDataUrl(data.overlayDataUrl, `${activeImage.name}_copymove.png`)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EAF2] bg-white px-3.5 py-2 text-sm font-medium text-[#172033] hover:border-[#7357E8] hover:text-[#7357E8] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-[#F0E6E2] bg-white px-4 py-3 text-[15px] font-semibold text-[#29242D] hover:border-[#E76F51] hover:text-[#E76F51] transition-colors cursor-pointer"
                 >
                   <Download className="h-4 w-4" />
                   Download Overlay
@@ -104,11 +104,11 @@ export default function CopyMoveDetection() {
       <ImageUpload />
 
       {activeImage && (
-        <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
-              <span className="text-[#172033]">Block Size</span>
-              <span className="font-mono font-bold text-[#7357E8]">{blockSize}×{blockSize} px</span>
+            <div className="flex justify-between text-[15px] font-semibold mb-2">
+              <span className="text-[#29242D]">Block Size</span>
+              <span className="font-mono font-bold text-[#E76F51]">{blockSize}×{blockSize} px</span>
             </div>
             <input
               type="range"
@@ -118,15 +118,15 @@ export default function CopyMoveDetection() {
               value={blockSize}
               disabled={loading}
               onChange={(e) => setBlockSize(Number(e.target.value))}
-              className="w-full accent-[#7357E8] cursor-pointer"
+              className="w-full accent-[#E76F51] cursor-pointer"
             />
-            <p className="mt-1 text-xs text-[#64748B]">Larger blocks reduce false positives on small textures.</p>
+            <p className="mt-1.5 text-sm text-[#77717D]">Larger blocks reduce false positives on small textures.</p>
           </div>
 
           <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
-              <span className="text-[#172033]">Similarity Threshold</span>
-              <span className="font-mono font-bold text-[#7357E8]">{Math.round(similarityThreshold * 100)}%</span>
+            <div className="flex justify-between text-[15px] font-semibold mb-2">
+              <span className="text-[#29242D]">Similarity Threshold</span>
+              <span className="font-mono font-bold text-[#E76F51]">{Math.round(similarityThreshold * 100)}%</span>
             </div>
             <input
               type="range"
@@ -136,25 +136,25 @@ export default function CopyMoveDetection() {
               value={similarityThreshold}
               disabled={loading}
               onChange={(e) => setSimilarityThreshold(Number(e.target.value))}
-              className="w-full accent-[#7357E8] cursor-pointer"
+              className="w-full accent-[#E76F51] cursor-pointer"
             />
-            <p className="mt-1 text-xs text-[#64748B]">Higher threshold requires closer pixel-level match.</p>
+            <p className="mt-1.5 text-sm text-[#77717D]">Higher threshold requires closer pixel-level match.</p>
           </div>
         </div>
       )}
 
       {loading && (
-        <div className="rounded-2xl border border-[#7357E8]/30 bg-white p-5 space-y-2">
-          <div className="flex items-center justify-between text-sm font-semibold text-[#7357E8]">
+        <div className="rounded-[22px] border border-[#E76F51]/30 bg-white p-5 space-y-2.5">
+          <div className="flex items-center justify-between text-[15px] font-bold text-[#E76F51]">
             <span className="flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
               Analyzing overlapping blocks in Web Worker...
             </span>
             <span className="font-mono">{progress}%</span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8EAF2]">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#FFF4EF]">
             <div
-              className="h-full bg-gradient-to-r from-[#7357E8] to-[#38BDF8] transition-all duration-200"
+              className="h-full bg-gradient-to-r from-[#E76F51] to-[#D85A75] transition-all duration-200"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -172,28 +172,28 @@ export default function CopyMoveDetection() {
       )}
 
       {data && !loading && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Textured Blocks Analyzed</span>
-              <p className="mt-1 text-xl font-bold text-[#172033]">{formatNumber(data.blocksAnalyzed)}</p>
+        <div className="space-y-6 animate-card-enter">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Textured Blocks Analyzed</span>
+              <p className="mt-1.5 text-3xl font-extrabold text-[#29242D]">{formatNumber(data.blocksAnalyzed)}</p>
             </div>
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Matched Block Pairs</span>
-              <p className="mt-1 text-xl font-bold text-[#172033]">{formatNumber(data.matchedPairsCount)}</p>
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Matched Block Pairs</span>
+              <p className="mt-1.5 text-3xl font-extrabold text-[#29242D]">{formatNumber(data.matchedPairsCount)}</p>
             </div>
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Candidate Region Clusters</span>
-              <p className="mt-1 text-xl font-bold text-[#7357E8]">{data.candidates.length}</p>
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Candidate Region Clusters</span>
+              <p className="mt-1.5 text-3xl font-extrabold text-[#E76F51]">{data.candidates.length}</p>
             </div>
           </div>
 
           {data.candidates.length === 0 ? (
-            <div className="flex items-start gap-3 rounded-2xl border border-[#16A34A]/30 bg-[#16A34A]/5 p-5">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#16A34A] mt-0.5" />
+            <div className="flex items-start gap-3.5 rounded-[22px] border border-[#249B72]/35 bg-[#249B72]/8 p-5">
+              <CheckCircle2 className="h-6 w-6 shrink-0 text-[#249B72] mt-0.5" />
               <div>
-                <h3 className="text-sm font-bold text-[#172033]">No Strong Copy-Move Candidates Detected</h3>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <h3 className="text-base font-bold text-[#29242D]">No Strong Copy-Move Candidates Detected</h3>
+                <p className="mt-1 text-sm sm:text-[15px] text-[#77717D]">
                   No spatially separated textured block clusters exceeded the {(data.similarityThreshold * 100).toFixed(0)}%
                   similarity threshold. Note that rotated, scaled, or heavily re-textured clones are outside the scope
                   of translation-based block matching.
@@ -202,50 +202,50 @@ export default function CopyMoveDetection() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)]">
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#77717D]">
                     Analysis Input ({data.analyzedWidth}×{data.analyzedHeight})
                   </p>
-                  <div className="overflow-hidden rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] flex items-center justify-center max-h-96">
-                    <img src={data.originalDataUrl} alt="Original" className="max-h-96 object-contain" />
+                  <div className="overflow-hidden rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] flex items-center justify-center max-h-96 p-2">
+                    <img src={data.originalDataUrl} alt="Original" className="max-h-92 object-contain" />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#7357E8]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#E76F51]">
                     Candidate Region Overlay
                   </p>
-                  <div className="overflow-hidden rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] flex items-center justify-center max-h-96">
-                    <img src={data.overlayDataUrl} alt="Copy-Move Overlay" className="max-h-96 object-contain" />
+                  <div className="overflow-hidden rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] flex items-center justify-center max-h-96 p-2">
+                    <img src={data.overlayDataUrl} alt="Copy-Move Overlay" className="max-h-92 object-contain" />
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs">
-                <h3 className="text-sm font-bold text-[#172033] mb-3">Candidate Region Clusters</h3>
+              <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)]">
+                <h3 className="text-lg font-bold text-[#29242D] mb-4">Candidate Region Clusters</h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-[#F8FAFC] text-[#64748B] border-b border-[#E8EAF2]">
+                  <table className="w-full text-left text-sm sm:text-[15px]">
+                    <thead className="bg-[#FFF4EF] text-[#77717D] border-b border-[#F0E6E2]">
                       <tr>
-                        <th className="px-3 py-2 font-semibold">#</th>
-                        <th className="px-3 py-2 font-semibold">Region A (x, y, w×h)</th>
-                        <th className="px-3 py-2 font-semibold">Region B (x, y, w×h)</th>
-                        <th className="px-3 py-2 font-semibold">Matched Blocks</th>
-                        <th className="px-3 py-2 font-semibold">Avg Similarity</th>
+                        <th className="px-4 py-3 font-bold">#</th>
+                        <th className="px-4 py-3 font-bold">Region A (x, y, w×h)</th>
+                        <th className="px-4 py-3 font-bold">Region B (x, y, w×h)</th>
+                        <th className="px-4 py-3 font-bold">Matched Blocks</th>
+                        <th className="px-4 py-3 font-bold">Avg Similarity</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E8EAF2]">
+                    <tbody className="divide-y divide-[#F0E6E2]">
                       {data.candidates.map((c) => (
-                        <tr key={c.id} className="hover:bg-[#F8FAFC]">
-                          <td className="px-3 py-2 font-bold text-[#7357E8]">{c.id}</td>
-                          <td className="px-3 py-2 font-mono">
+                        <tr key={c.id} className="hover:bg-[#FFFBF8]">
+                          <td className="px-4 py-2.5 font-bold text-[#E76F51]">{c.id}</td>
+                          <td className="px-4 py-2.5 font-mono text-xs sm:text-sm">
                             ({c.regionA.x}, {c.regionA.y}) {c.regionA.width}×{c.regionA.height}
                           </td>
-                          <td className="px-3 py-2 font-mono">
+                          <td className="px-4 py-2.5 font-mono text-xs sm:text-sm">
                             ({c.regionB.x}, {c.regionB.y}) {c.regionB.width}×{c.regionB.height}
                           </td>
-                          <td className="px-3 py-2 font-semibold">{c.matchCount}</td>
-                          <td className="px-3 py-2 font-semibold text-[#172033]">{c.avgSimilarity}%</td>
+                          <td className="px-4 py-2.5 font-bold">{c.matchCount}</td>
+                          <td className="px-4 py-2.5 font-bold text-[#29242D]">{c.avgSimilarity}%</td>
                         </tr>
                       ))}
                     </tbody>
@@ -255,8 +255,8 @@ export default function CopyMoveDetection() {
             </>
           )}
 
-          <div className="rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
-            <strong className="text-[#172033]">Important Notice:</strong> Highlighted boxes represent{' '}
+          <div className="rounded-2xl border border-[#F0E6E2] bg-[#FFF4EF]/60 p-5 text-sm text-[#77717D]">
+            <strong className="text-[#29242D]">Important Notice:</strong> Highlighted boxes represent{' '}
             <em>candidate</em> visually similar regions, not confirmed manipulation. Naturally repetitive patterns
             (tiles, windows, leaves, fabric) can trigger candidate matches. Large images are downscaled to max 512px
             for browser responsiveness.

@@ -33,28 +33,28 @@ export default function NoiseAnalysis() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={Activity}
         title="Noise Residual Analysis"
         description="Extract local high-frequency noise residuals using 3x3 neighborhood median or mean smoothing."
         actions={
           activeImage && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={handleRun}
                 disabled={loading}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
               >
-                {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
                 {loading ? 'Analyzing Noise...' : data ? 'Re-run Noise Analysis' : 'Analyze Noise'}
               </button>
               {data && (
                 <button
                   type="button"
                   onClick={() => downloadDataUrl(data.noiseDataUrl, `${activeImage.name}_noise_${data.method}.png`)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EAF2] bg-white px-3.5 py-2 text-sm font-medium text-[#172033] hover:border-[#7357E8] hover:text-[#7357E8] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-[#F0E6E2] bg-white px-4 py-3 text-[15px] font-semibold text-[#29242D] hover:border-[#E76F51] hover:text-[#E76F51] transition-colors cursor-pointer"
                 >
                   <Download className="h-4 w-4" />
                   Download Residual
@@ -68,10 +68,10 @@ export default function NoiseAnalysis() {
       <ImageUpload />
 
       {activeImage && (
-        <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] grid grid-cols-1 gap-6 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-[#172033] mb-2">Smoothing Filter Method</label>
-            <div className="flex gap-2">
+            <label className="block text-[15px] font-semibold text-[#29242D] mb-2.5">Smoothing Filter Method</label>
+            <div className="flex gap-2.5">
               {[
                 { id: 'median', label: '3×3 Median Residual' },
                 { id: 'mean', label: '3×3 Mean Residual' },
@@ -80,10 +80,10 @@ export default function NoiseAnalysis() {
                   key={opt.id}
                   type="button"
                   onClick={() => setMethod(opt.id)}
-                  className={`flex-1 rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`flex-1 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
                     method === opt.id
-                      ? 'bg-[#7357E8] text-white'
-                      : 'border border-[#E8EAF2] bg-[#F8FAFC] text-[#64748B] hover:text-[#172033]'
+                      ? 'bg-[#E76F51] text-white shadow-xs'
+                      : 'border border-[#F0E6E2] bg-[#FFFBF8] text-[#77717D] hover:text-[#29242D]'
                   }`}
                 >
                   {opt.label}
@@ -93,9 +93,9 @@ export default function NoiseAnalysis() {
           </div>
 
           <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
-              <span className="text-[#172033]">Residual Amplification</span>
-              <span className="font-mono font-bold text-[#7357E8]">{amplification}x</span>
+            <div className="flex justify-between text-[15px] font-semibold mb-2">
+              <span className="text-[#29242D]">Residual Amplification</span>
+              <span className="font-mono font-bold text-[#E76F51]">{amplification}x</span>
             </div>
             <input
               type="range"
@@ -103,7 +103,7 @@ export default function NoiseAnalysis() {
               max={40}
               value={amplification}
               onChange={(e) => setAmplification(Number(e.target.value))}
-              className="w-full accent-[#7357E8] cursor-pointer"
+              className="w-full accent-[#E76F51] cursor-pointer"
             />
           </div>
         </div>
@@ -120,45 +120,45 @@ export default function NoiseAnalysis() {
       )}
 
       {data && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Mean Residual</span>
-              <p className="mt-1 text-xl font-bold text-[#172033]">{data.stats.meanResidual}</p>
+        <div className="space-y-6 animate-card-enter">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Mean Residual</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#29242D]">{data.stats.meanResidual}</p>
             </div>
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Residual Std Dev</span>
-              <p className="mt-1 text-xl font-bold text-[#7357E8]">{data.stats.stdDevResidual}</p>
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Residual Std Dev</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#E76F51]">{data.stats.stdDevResidual}</p>
             </div>
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Max Residual</span>
-              <p className="mt-1 text-xl font-bold text-[#172033]">{data.stats.maxResidual}</p>
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Max Residual</span>
+              <p className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-[#29242D]">{data.stats.maxResidual}</p>
             </div>
-            <div className="rounded-xl border border-[#E8EAF2] bg-white p-4">
-              <span className="text-xs text-[#64748B]">Filter Mode</span>
-              <p className="mt-1 text-base font-bold capitalize text-[#172033]">3×3 {data.method}</p>
+            <div className="rounded-[22px] border border-[#F0E6E2] bg-white p-5">
+              <span className="text-sm font-semibold text-[#77717D]">Filter Mode</span>
+              <p className="mt-1.5 text-xl sm:text-2xl font-extrabold capitalize text-[#29242D]">3×3 {data.method}</p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)]">
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Original Image</p>
-              <div className="overflow-hidden rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] flex items-center justify-center max-h-96">
-                <img src={activeImage.objectUrl} alt="Original" className="max-h-96 object-contain" />
+              <p className="text-xs font-bold uppercase tracking-wider text-[#77717D]">Original Image</p>
+              <div className="overflow-hidden rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] flex items-center justify-center max-h-96 p-2">
+                <img src={activeImage.objectUrl} alt="Original" className="max-h-92 object-contain" />
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#7357E8]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#E76F51]">
                 Noise Residual ({data.amplification}x)
               </p>
-              <div className="overflow-hidden rounded-xl border border-[#E8EAF2] bg-[#0F172A] flex items-center justify-center max-h-96">
-                <img src={data.noiseDataUrl} alt="Noise Residual" className="max-h-96 object-contain" />
+              <div className="overflow-hidden rounded-2xl border border-[#F0E6E2] bg-[#29242D] flex items-center justify-center max-h-96 p-2">
+                <img src={data.noiseDataUrl} alt="Noise Residual" className="max-h-92 object-contain" />
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] p-4 text-xs text-[#64748B]">
-            <strong className="text-[#172033]">Forensic Limitation:</strong> Noise patterns are strongly influenced by
+          <div className="rounded-2xl border border-[#F0E6E2] bg-[#FFF4EF]/60 p-5 text-sm text-[#77717D]">
+            <strong className="text-[#29242D]">Forensic Limitation:</strong> Noise patterns are strongly influenced by
             camera sensor ISO, JPEG compression, resizing, sharpening filters, and textured image content (such as
             foliage or hair). Noise residual analysis alone cannot conclusively identify an edited image.
           </div>

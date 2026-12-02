@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Fingerprint, Copy, Check, Download, Play, ShieldCheck, ShieldAlert, Loader2 } from 'lucide-react';
 import { useForensic } from '../context/ForensicContext';
 import ModuleHeader from '../components/common/ModuleHeader';
@@ -22,6 +22,13 @@ export default function HashVerification() {
   const [secondHash, setSecondHash] = useState('');
   const [manualHash, setManualHash] = useState('');
   const [compareResult, setCompareResult] = useState(null);
+  const secondUrlRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (secondUrlRef.current) URL.revokeObjectURL(secondUrlRef.current);
+    };
+  }, []);
 
   const primaryHash = results.hash?.sha256 || '';
 
@@ -65,7 +72,8 @@ export default function HashVerification() {
 
   const handleSecondFileUpload = async (file) => {
     const loaded = await validateAndLoadImage(file);
-    if (secondFile?.objectUrl) URL.revokeObjectURL(secondFile.objectUrl);
+    if (secondUrlRef.current) URL.revokeObjectURL(secondUrlRef.current);
+    secondUrlRef.current = loaded.objectUrl;
     setSecondFile(loaded);
     const hash = await computeFileSha256(file);
     setSecondHash(hash);
@@ -83,7 +91,7 @@ export default function HashVerification() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={Fingerprint}
         title="SHA-256 Hash Verification"
@@ -94,9 +102,9 @@ export default function HashVerification() {
               type="button"
               onClick={handleCompute}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
               {loading ? 'Hashing...' : primaryHash ? 'Recompute SHA-256' : 'Generate SHA-256'}
             </button>
           )
@@ -115,77 +123,79 @@ export default function HashVerification() {
       {error && <ErrorAlert message={error} onDismiss={() => setError(null)} />}
 
       {primaryHash && (
-        <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-4 animate-card-enter">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#172033]">Primary File SHA-256 Digest</h2>
-              <p className="text-xs text-[#64748B]">
+              <h2 className="text-xl font-bold text-[#29242D]">Primary File SHA-256 Digest</h2>
+              <p className="text-sm text-[#77717D]">
                 {activeImage.name} • {formatBytes(activeImage.size)}
               </p>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8EAF2] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:border-[#7357E8] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E6E2] px-4 py-2 text-sm font-semibold text-[#29242D] hover:border-[#E76F51] cursor-pointer"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-[#16A34A]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? <Check className="h-4 w-4 text-[#249B72]" /> : <Copy className="h-4 w-4" />}
                 {copied ? 'Copied' : 'Copy Hash'}
               </button>
               <button
                 type="button"
                 onClick={handleDownloadHash}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E8EAF2] px-3 py-1.5 text-xs font-semibold text-[#172033] hover:border-[#7357E8] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E6E2] px-4 py-2 text-sm font-semibold text-[#29242D] hover:border-[#E76F51] cursor-pointer"
               >
-                <Download className="h-3.5 w-3.5" />
+                <Download className="h-4 w-4" />
                 Export JSON
               </button>
             </div>
           </div>
 
-          <div className="rounded-xl bg-[#F8FAFC] border border-[#E8EAF2] p-3.5 font-mono text-xs sm:text-sm text-[#172033] break-all select-all">
+          <div className="rounded-2xl bg-[#FFFBF8] border border-[#F0E6E2] p-4 font-mono text-sm text-[#29242D] break-all select-all">
             {primaryHash}
           </div>
         </div>
       )}
 
-      {/* Compare against second file or pasted hash */}
       {primaryHash && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-[#172033]">Compare with Another Image File</h3>
+          <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-4">
+            <h3 className="text-lg font-bold text-[#29242D]">Compare with Another Image File</h3>
             <ImageUpload
               compact
               label="Upload Second File to Verify"
               image={secondFile}
               onUpload={handleSecondFileUpload}
               onClear={() => {
-                if (secondFile?.objectUrl) URL.revokeObjectURL(secondFile.objectUrl);
+                if (secondUrlRef.current) {
+                  URL.revokeObjectURL(secondUrlRef.current);
+                  secondUrlRef.current = null;
+                }
                 setSecondFile(null);
                 setSecondHash('');
                 setCompareResult(null);
               }}
             />
             {secondHash && (
-              <div className="rounded-lg bg-[#F8FAFC] p-2.5 font-mono text-[11px] text-[#64748B] break-all">
+              <div className="rounded-xl bg-[#FFFBF8] border border-[#F0E6E2] p-3 font-mono text-xs text-[#77717D] break-all">
                 {secondHash}
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-3">
-            <h3 className="text-sm font-bold text-[#172033]">Compare with Expected SHA-256 String</h3>
+          <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-4">
+            <h3 className="text-lg font-bold text-[#29242D]">Compare with Expected SHA-256 String</h3>
             <input
               type="text"
               value={manualHash}
               onChange={(e) => setManualHash(e.target.value)}
               placeholder="Paste 64-character hex SHA-256 hash..."
-              className="w-full rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] px-3.5 py-2.5 font-mono text-xs text-[#172033] focus:border-[#7357E8] focus:outline-none"
+              className="w-full rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] px-4 py-3 font-mono text-sm text-[#29242D] focus:border-[#E76F51] focus:outline-none"
             />
             <button
               type="button"
               onClick={handleManualCompare}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6246D7] cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#E76F51] px-5 py-2.5 text-[15px] font-bold text-white hover:bg-[#D55E41] cursor-pointer"
             >
               Verify Hash Match
             </button>
@@ -195,28 +205,28 @@ export default function HashVerification() {
 
       {compareResult && (
         <div
-          className={`flex items-start gap-3 rounded-2xl border p-4 ${
+          className={`flex items-start gap-3.5 rounded-[22px] border p-5 animate-card-enter ${
             !compareResult.valid
-              ? 'border-[#F59E0B]/40 bg-[#F59E0B]/5'
+              ? 'border-[#E6A23C]/40 bg-[#FFF0D9]/70'
               : compareResult.match
-              ? 'border-[#16A34A]/40 bg-[#16A34A]/5'
-              : 'border-[#EF4444]/40 bg-[#EF4444]/5'
+              ? 'border-[#249B72]/40 bg-[#249B72]/10'
+              : 'border-[#DC5262]/40 bg-[#DC5262]/10'
           }`}
         >
           {compareResult.match ? (
-            <ShieldCheck className="h-5 w-5 shrink-0 text-[#16A34A]" />
+            <ShieldCheck className="h-6 w-6 shrink-0 text-[#249B72]" />
           ) : (
-            <ShieldAlert className="h-5 w-5 shrink-0 text-[#EF4444]" />
+            <ShieldAlert className="h-6 w-6 shrink-0 text-[#DC5262]" />
           )}
           <div>
-            <p className="text-sm font-bold text-[#172033]">
+            <p className="text-base font-bold text-[#29242D]">
               {!compareResult.valid
                 ? 'Invalid Hash Input'
                 : compareResult.match
                 ? 'Exact Byte Match Confirmed'
                 : 'Hashes Do Not Match'}
             </p>
-            <p className="mt-0.5 text-xs text-[#64748B]">
+            <p className="mt-1 text-sm sm:text-[15px] text-[#77717D]">
               {!compareResult.valid
                 ? compareResult.reason
                 : compareResult.match

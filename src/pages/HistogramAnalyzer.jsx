@@ -58,36 +58,36 @@ export default function HistogramAnalyzer() {
 
     if (channel === 'combined' || channel === 'red') {
       datasets.push({
-        label: 'Red',
+        label: 'Red Channel',
         data: data.bins.red,
-        borderColor: '#EF4444',
-        backgroundColor: 'rgba(239, 68, 68, 0.12)',
+        borderColor: '#E76F51',
+        backgroundColor: 'rgba(231, 111, 81, 0.14)',
         fill: channel !== 'combined',
-        borderWidth: 1.5,
+        borderWidth: 1.8,
         pointRadius: 0,
         tension: 0.15,
       });
     }
     if (channel === 'combined' || channel === 'green') {
       datasets.push({
-        label: 'Green',
+        label: 'Green Channel',
         data: data.bins.green,
-        borderColor: '#16A34A',
-        backgroundColor: 'rgba(22, 163, 74, 0.12)',
+        borderColor: '#249B72',
+        backgroundColor: 'rgba(36, 155, 114, 0.14)',
         fill: channel !== 'combined',
-        borderWidth: 1.5,
+        borderWidth: 1.8,
         pointRadius: 0,
         tension: 0.15,
       });
     }
     if (channel === 'combined' || channel === 'blue') {
       datasets.push({
-        label: 'Blue',
+        label: 'Blue Channel',
         data: data.bins.blue,
-        borderColor: '#38BDF8',
-        backgroundColor: 'rgba(56, 189, 248, 0.12)',
+        borderColor: '#A78BFA',
+        backgroundColor: 'rgba(167, 139, 250, 0.16)',
         fill: channel !== 'combined',
-        borderWidth: 1.5,
+        borderWidth: 1.8,
         pointRadius: 0,
         tension: 0.15,
       });
@@ -96,10 +96,10 @@ export default function HistogramAnalyzer() {
       datasets.push({
         label: 'Luminance (Brightness)',
         data: data.bins.luminance,
-        borderColor: '#7357E8',
-        backgroundColor: 'rgba(115, 87, 232, 0.18)',
+        borderColor: '#D85A75',
+        backgroundColor: 'rgba(216, 90, 117, 0.18)',
         fill: true,
-        borderWidth: 1.8,
+        borderWidth: 2,
         pointRadius: 0,
         tension: 0.15,
       });
@@ -113,24 +113,24 @@ export default function HistogramAnalyzer() {
     maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
     plugins: {
-      legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+      legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, color: '#29242D', font: { size: 13 } } },
     },
     scales: {
       x: {
-        title: { display: true, text: 'Pixel Intensity (0 – 255)', color: '#64748B' },
-        ticks: { maxTicksLimit: 10, color: '#64748B' },
+        title: { display: true, text: 'Pixel Intensity (0 – 255)', color: '#77717D', font: { size: 12 } },
+        ticks: { maxTicksLimit: 10, color: '#77717D' },
         grid: { display: false },
       },
       y: {
-        title: { display: true, text: 'Pixel Count', color: '#64748B' },
-        ticks: { color: '#64748B' },
-        grid: { color: '#E8EAF2' },
+        title: { display: true, text: 'Pixel Count', color: '#77717D', font: { size: 12 } },
+        ticks: { color: '#77717D' },
+        grid: { color: '#F0E6E2' },
       },
     },
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={BarChart3}
         title="RGB & Brightness Histogram Analyzer"
@@ -141,9 +141,9 @@ export default function HistogramAnalyzer() {
               type="button"
               onClick={handleAnalyze}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
               {loading ? 'Calculating...' : data ? 'Recalculate Histogram' : 'Analyze Histogram'}
             </button>
           )
@@ -163,21 +163,20 @@ export default function HistogramAnalyzer() {
       )}
 
       {data && (
-        <div className="space-y-6">
-          {/* Channel Switcher + Chart */}
-          <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-4">
+        <div className="space-y-6 animate-card-enter">
+          <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-[#172033]">Intensity Distribution</h2>
-              <div className="flex flex-wrap gap-1.5">
+              <h2 className="text-xl font-bold text-[#29242D]">Intensity Distribution</h2>
+              <div className="flex flex-wrap gap-2">
                 {CHANNEL_MODES.map((m) => (
                   <button
                     key={m.id}
                     type="button"
                     onClick={() => setChannel(m.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors cursor-pointer ${
                       channel === m.id
-                        ? 'bg-[#7357E8] text-white'
-                        : 'border border-[#E8EAF2] bg-[#F8FAFC] text-[#64748B] hover:text-[#172033]'
+                        ? 'bg-[#E76F51] text-white shadow-xs'
+                        : 'border border-[#F0E6E2] bg-[#FFFBF8] text-[#77717D] hover:text-[#29242D]'
                     }`}
                   >
                     {m.label}
@@ -186,37 +185,36 @@ export default function HistogramAnalyzer() {
               </div>
             </div>
 
-            <div className="h-72 sm:h-80 w-full">
+            <div className="h-72 sm:h-84 w-full">
               <Line data={buildChartData()} options={chartOptions} />
             </div>
           </div>
 
-          {/* Channel Statistics */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { title: 'Luminance (Contrast)', stat: data.stats.luminance, accent: 'text-[#7357E8]' },
-              { title: 'Red Channel', stat: data.stats.red, accent: 'text-[#EF4444]' },
-              { title: 'Green Channel', stat: data.stats.green, accent: 'text-[#16A34A]' },
-              { title: 'Blue Channel', stat: data.stats.blue, accent: 'text-[#0284C7]' },
+              { title: 'Luminance (Contrast)', stat: data.stats.luminance, accent: 'text-[#D85A75]' },
+              { title: 'Red Channel', stat: data.stats.red, accent: 'text-[#E76F51]' },
+              { title: 'Green Channel', stat: data.stats.green, accent: 'text-[#249B72]' },
+              { title: 'Blue Channel', stat: data.stats.blue, accent: 'text-[#A78BFA]' },
             ].map((c) => (
-              <div key={c.title} className="rounded-2xl border border-[#E8EAF2] bg-white p-4 shadow-2xs">
-                <h3 className={`text-sm font-bold ${c.accent}`}>{c.title}</h3>
-                <dl className="mt-3 space-y-1.5 text-xs">
+              <div key={c.title} className="rounded-[22px] border border-[#F0E6E2] bg-white p-5 shadow-2xs">
+                <h3 className={`text-base font-bold ${c.accent}`}>{c.title}</h3>
+                <dl className="mt-3.5 space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <dt className="text-[#64748B]">Mean</dt>
-                    <dd className="font-mono font-semibold text-[#172033]">{c.stat.mean}</dd>
+                    <dt className="text-[#77717D]">Mean</dt>
+                    <dd className="font-mono font-bold text-[#29242D]">{c.stat.mean}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#64748B]">Median</dt>
-                    <dd className="font-mono font-semibold text-[#172033]">{c.stat.median}</dd>
+                    <dt className="text-[#77717D]">Median</dt>
+                    <dd className="font-mono font-bold text-[#29242D]">{c.stat.median}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#64748B]">Std Dev (Spread)</dt>
-                    <dd className="font-mono font-semibold text-[#172033]">{c.stat.stdDev}</dd>
+                    <dt className="text-[#77717D]">Std Dev (Spread)</dt>
+                    <dd className="font-mono font-bold text-[#29242D]">{c.stat.stdDev}</dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#64748B]">Range (Min–Max)</dt>
-                    <dd className="font-mono font-semibold text-[#172033]">
+                    <dt className="text-[#77717D]">Range (Min–Max)</dt>
+                    <dd className="font-mono font-bold text-[#29242D]">
                       {c.stat.min} – {c.stat.max}
                     </dd>
                   </div>
@@ -225,11 +223,11 @@ export default function HistogramAnalyzer() {
             ))}
           </div>
 
-          <div className="rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] p-4 text-xs text-[#64748B] space-y-1">
+          <div className="rounded-2xl border border-[#F0E6E2] bg-[#FFF4EF]/60 p-5 text-sm text-[#77717D] space-y-1.5">
             <p>
-              <strong className="text-[#172033]">Brightness & Clipping Summary:</strong> Shadow clipping (luminance ≤ 5):{' '}
-              <strong className="text-[#172033]">{data.stats.shadowClippedPercent}%</strong> • Highlight clipping
-              (luminance ≥ 250): <strong className="text-[#172033]">{data.stats.highlightClippedPercent}%</strong>.
+              <strong className="text-[#29242D]">Brightness & Clipping Summary:</strong> Shadow clipping (luminance ≤ 5):{' '}
+              <strong className="text-[#29242D]">{data.stats.shadowClippedPercent}%</strong> • Highlight clipping
+              (luminance ≥ 250): <strong className="text-[#29242D]">{data.stats.highlightClippedPercent}%</strong>.
             </p>
             <p>
               Sudden spikes or comb-like gaps in a histogram can occur after heavy tonal stretching or contrast

@@ -79,28 +79,28 @@ export default function ImageAnalyzer() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={ScanSearch}
         title="Unified Image Analysis Workspace"
         description="Upload an image once and run core forensic checks or jump directly into specialized modules."
         actions={
           activeImage && (
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
                 onClick={runCoreSuite}
                 disabled={runningSuite}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer disabled:opacity-60"
               >
-                {runningSuite ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                {runningSuite ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
                 {runningSuite ? 'Running Core Suite...' : 'Run Core Forensic Suite'}
               </button>
               <button
                 type="button"
                 onClick={resetAnalysisResults}
                 disabled={runningSuite}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8EAF2] bg-white px-3.5 py-2 text-sm font-medium text-[#64748B] hover:text-[#172033] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#F0E6E2] bg-white px-4 py-3 text-[15px] font-semibold text-[#77717D] hover:text-[#29242D] hover:border-[#E76F51]/40 transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 Reset Results
@@ -113,8 +113,8 @@ export default function ImageAnalyzer() {
       <ImageUpload />
 
       {runningSuite && (
-        <div className="flex items-center gap-3 rounded-xl border border-[#7357E8]/30 bg-[#7357E8]/5 px-4 py-3 text-sm font-medium text-[#7357E8]">
-          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+        <div className="flex items-center gap-3 rounded-2xl border border-[#E76F51]/30 bg-[#FFF4EF] px-5 py-4 text-base font-semibold text-[#E76F51] animate-card-enter">
+          <Loader2 className="h-5 w-5 animate-spin shrink-0" />
           <span>{currentStep}</span>
         </div>
       )}
@@ -123,96 +123,96 @@ export default function ImageAnalyzer() {
 
       {activeImage && (
         <>
-          {/* Quick Module Status Grid */}
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {moduleCards.map((m) => {
               const Icon = m.icon;
               return (
                 <Link
                   key={m.key}
                   to={m.path}
-                  className="flex items-center justify-between rounded-2xl border border-[#E8EAF2] bg-white p-4 shadow-2xs hover:border-[#A78BFA] transition-all"
+                  className="group flex items-center justify-between rounded-[22px] border border-[#F0E6E2] bg-white p-5 shadow-[0_6px_22px_-8px_rgba(41,36,45,0.06)] hover:-translate-y-0.5 hover:border-[#E76F51]/50 transition-all"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     <div
-                      className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                        m.done ? 'bg-[#16A34A]/10 text-[#16A34A]' : 'bg-[#7357E8]/10 text-[#7357E8]'
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ${
+                        m.done ? 'bg-[#249B72]/15 text-[#249B72]' : 'bg-[#FFF4EF] text-[#E76F51]'
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-6 w-6" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#172033]">{m.label}</p>
-                      <p className="text-xs text-[#64748B]">
+                      <p className="text-[17px] font-bold text-[#29242D] group-hover:text-[#E76F51] transition-colors">
+                        {m.label}
+                      </p>
+                      <p className="text-sm text-[#77717D]">
                         {m.done ? 'Completed in session' : 'Click to open'}
                       </p>
                     </div>
                   </div>
                   {m.done ? (
-                    <CheckCircle2 className="h-5 w-5 text-[#16A34A] shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-[#249B72] shrink-0" />
                   ) : (
-                    <ArrowRight className="h-4 w-4 text-[#64748B] shrink-0" />
+                    <ArrowRight className="h-5 w-5 text-[#77717D] group-hover:text-[#E76F51] shrink-0" />
                   )}
                 </Link>
               );
             })}
           </div>
 
-          {/* Live Session Summary of Computed Findings */}
-          <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#172033]">Current Image Session Findings</h2>
-              <Link to="/reports" className="text-xs font-semibold text-[#7357E8] hover:underline">
+          <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl sm:text-[23px] font-bold text-[#29242D]">Current Image Session Findings</h2>
+              <Link to="/reports" className="text-sm sm:text-base font-bold text-[#E76F51] hover:underline">
                 Generate PDF / JSON Report →
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 text-xs">
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">File & Dimensions</p>
-                <p className="mt-1 text-[#64748B]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 text-sm sm:text-[15px]">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">File & Dimensions</p>
+                <p className="mt-1.5 text-[#77717D]">
                   {activeImage.detectedFormat} • {activeImage.width}×{activeImage.height} (
                   {formatNumber(activeImage.pixelCount)} px) • {formatBytes(activeImage.size)}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">SHA-256 Digest</p>
-                <p className="mt-1 font-mono text-[11px] text-[#64748B] break-all">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">SHA-256 Digest</p>
+                <p className="mt-1.5 font-mono text-xs text-[#77717D] break-all">
                   {results.hash?.sha256 || 'Not yet computed'}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">EXIF / Camera</p>
-                <p className="mt-1 text-[#64748B]">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">EXIF / Camera</p>
+                <p className="mt-1.5 text-[#77717D]">
                   {results.metadata
                     ? `${results.metadata.cameraInfo.make} / ${results.metadata.cameraInfo.model}`
                     : 'Not yet extracted'}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">ELA Summary</p>
-                <p className="mt-1 text-[#64748B]">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">ELA Summary</p>
+                <p className="mt-1.5 text-[#77717D]">
                   {results.ela
                     ? `Mean diff: ${results.ela.stats.meanDifference} • High-diff: ${results.ela.stats.highDifferencePercent}%`
                     : 'Not yet run'}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">Luminance Histogram</p>
-                <p className="mt-1 text-[#64748B]">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">Luminance Histogram</p>
+                <p className="mt-1.5 text-[#77717D]">
                   {results.histogram
                     ? `Mean: ${results.histogram.stats.luminance.mean} • StdDev: ${results.histogram.stats.luminance.stdDev}`
                     : 'Not yet run'}
                 </p>
               </div>
 
-              <div className="rounded-xl bg-[#F8FAFC] p-3.5 border border-[#E8EAF2]">
-                <p className="font-semibold text-[#172033]">Noise Residual</p>
-                <p className="mt-1 text-[#64748B]">
+              <div className="rounded-2xl bg-[#FFFBF8] p-4 border border-[#F0E6E2]">
+                <p className="font-bold text-[#29242D]">Noise Residual</p>
+                <p className="mt-1.5 text-[#77717D]">
                   {results.noise
                     ? `Mean: ${results.noise.stats.meanResidual} • StdDev: ${results.noise.stats.stdDevResidual}`
                     : 'Not yet run'}

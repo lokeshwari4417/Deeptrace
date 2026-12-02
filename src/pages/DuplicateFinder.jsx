@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Images, UploadCloud, Play, Trash2, CheckCircle2, Loader2 } from 'lucide-react';
 import { useForensic } from '../context/ForensicContext';
 import ModuleHeader from '../components/common/ModuleHeader';
@@ -11,10 +11,17 @@ import { formatBytes } from '../utils/formatters';
 export default function DuplicateFinder() {
   const { results, recordModuleResult, addNotification } = useForensic();
   const inputRef = useRef(null);
+  const urlsRef = useRef([]);
   const [files, setFiles] = useState([]);
   const [threshold, setThreshold] = useState(85);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      urlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const data = results.duplicates;
 
@@ -24,6 +31,7 @@ export default function DuplicateFinder() {
     for (const file of Array.from(fileList)) {
       try {
         const desc = await validateAndLoadImage(file);
+        urlsRef.current.push(desc.objectUrl);
         loaded.push(desc);
       } catch (err) {
         addNotification('error', `Skipped ${file.name}`, err?.message || 'Invalid image');
@@ -34,6 +42,7 @@ export default function DuplicateFinder() {
 
   const handleClear = () => {
     files.forEach((f) => URL.revokeObjectURL(f.objectUrl));
+    urlsRef.current = [];
     setFiles([]);
     setError(null);
   };
@@ -61,27 +70,27 @@ export default function DuplicateFinder() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <ModuleHeader
         icon={Images}
         title="Duplicate Image Finder"
         description="Separate exact byte-level duplicates (SHA-256) from visually similar images (64-bit DCT pHash)."
         actions={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={handleAnalyze}
               disabled={loading || files.length < 2}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#7357E8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#6246D7] transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#E76F51] to-[#D85A75] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-[0_8px_20px_-6px_rgba(231,111,81,0.45)] hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+              {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Play className="h-5 w-5" />}
               {loading ? 'Scanning...' : `Find Duplicates (${files.length})`}
             </button>
             {files.length > 0 && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/5 px-3.5 py-2 text-sm font-medium text-[#EF4444] cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-2xl border border-[#DC5262]/30 bg-[#DC5262]/8 px-4 py-3 text-[15px] font-semibold text-[#DC5262] cursor-pointer"
               >
                 <Trash2 className="h-4 w-4" />
                 Clear All
@@ -91,7 +100,6 @@ export default function DuplicateFinder() {
         }
       />
 
-      {/* Multi-file upload zone */}
       <input
         ref={inputRef}
         type="file"
@@ -113,18 +121,25 @@ export default function DuplicateFinder() {
         }}
         role="button"
         tabIndex={0}
-        className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#E8EAF2] bg-white px-6 py-8 hover:border-[#A78BFA] hover:bg-[#F8FAFC] transition-colors"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className="flex cursor-pointer flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-[#F0E6E2] bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF4EF]/60 px-6 py-10 hover:border-[#E76F51]/60 transition-colors"
       >
-        <UploadCloud className="h-8 w-8 text-[#7357E8] mb-2" />
-        <p className="text-sm font-semibold text-[#172033]">Click or drag multiple images here</p>
-        <p className="text-xs text-[#64748B] mt-1">Currently queued: {files.length} image(s)</p>
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFD6C2]/60 text-[#E76F51]">
+          <UploadCloud className="h-6 w-6" />
+        </div>
+        <p className="text-lg font-bold text-[#29242D]">Click or drag multiple images here</p>
+        <p className="text-sm sm:text-base text-[#77717D] mt-1">Currently queued: {files.length} image(s)</p>
       </div>
 
-      {/* Similarity Threshold */}
-      <div className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs">
-        <div className="flex justify-between text-sm font-medium mb-2">
-          <span className="text-[#172033]">Perceptual Similarity Threshold (pHash)</span>
-          <span className="font-mono font-bold text-[#7357E8]">{threshold}%</span>
+      <div className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)]">
+        <div className="flex justify-between text-[15px] font-semibold mb-2">
+          <span className="text-[#29242D]">Perceptual Similarity Threshold (pHash)</span>
+          <span className="font-mono font-bold text-[#E76F51]">{threshold}%</span>
         </div>
         <input
           type="range"
@@ -132,9 +147,9 @@ export default function DuplicateFinder() {
           max={100}
           value={threshold}
           onChange={(e) => setThreshold(Number(e.target.value))}
-          className="w-full accent-[#7357E8] cursor-pointer"
+          className="w-full accent-[#E76F51] cursor-pointer"
         />
-        <p className="mt-1 text-xs text-[#64748B]">
+        <p className="mt-1.5 text-sm text-[#77717D]">
           Similarity = (64 − HammingDistance) / 64 × 100%. Resized, cropped, or heavily recompressed copies may
           produce different pHash distances.
         </p>
@@ -151,31 +166,30 @@ export default function DuplicateFinder() {
       )}
 
       {data && (
-        <div className="space-y-6">
-          {/* Exact Duplicates */}
-          <section className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-4">
-            <h2 className="text-base font-bold text-[#172033]">
+        <div className="space-y-6 animate-card-enter">
+          <section className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-4">
+            <h2 className="text-xl font-bold text-[#29242D]">
               Exact Byte Duplicates (SHA-256) — {data.exactGroupsCount} Group(s)
             </h2>
             {data.exactGroups.length === 0 ? (
-              <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+              <div className="flex items-center gap-2 text-[15px] text-[#77717D]">
+                <CheckCircle2 className="h-5 w-5 text-[#249B72]" />
                 No exact byte-for-byte duplicate files were found.
               </div>
             ) : (
               <div className="space-y-4">
                 {data.exactGroups.map((grp) => (
-                  <div key={grp.id} className="rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] p-4 space-y-3">
-                    <p className="font-mono text-xs text-[#7357E8] break-all">
+                  <div key={grp.id} className="rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] p-4 space-y-3">
+                    <p className="font-mono text-xs text-[#E76F51] break-all">
                       Group #{grp.id} • SHA-256: {grp.sha256}
                     </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {grp.items.map((item) => (
-                        <div key={item.id} className="flex items-center gap-3 rounded-lg bg-white p-2.5 border border-[#E8EAF2]">
-                          <img src={item.objectUrl} alt={item.name} className="h-12 w-12 rounded object-cover shrink-0" />
-                          <div className="min-w-0 text-xs">
-                            <p className="truncate font-semibold text-[#172033]">{item.name}</p>
-                            <p className="text-[#64748B]">
+                        <div key={item.id} className="flex items-center gap-3 rounded-xl bg-white p-3 border border-[#F0E6E2]">
+                          <img src={item.objectUrl} alt={item.name} className="h-14 w-14 rounded-lg object-cover shrink-0" />
+                          <div className="min-w-0 text-sm">
+                            <p className="truncate font-bold text-[#29242D]">{item.name}</p>
+                            <p className="text-xs text-[#77717D]">
                               {item.width}×{item.height} • {formatBytes(item.size)}
                             </p>
                           </div>
@@ -188,34 +202,33 @@ export default function DuplicateFinder() {
             )}
           </section>
 
-          {/* Visually Similar Groups */}
-          <section className="rounded-2xl border border-[#E8EAF2] bg-white p-5 shadow-2xs space-y-4">
-            <h2 className="text-base font-bold text-[#172033]">
+          <section className="rounded-[24px] border border-[#F0E6E2] bg-white p-6 shadow-[0_8px_28px_-10px_rgba(41,36,45,0.06)] space-y-4">
+            <h2 className="text-xl font-bold text-[#29242D]">
               Visually Similar Groups (pHash ≥ {data.similarityThresholdPercent}%) — {data.similarGroupsCount} Group(s)
             </h2>
             {data.similarGroups.length === 0 ? (
-              <div className="flex items-center gap-2 text-sm text-[#64748B]">
-                <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
+              <div className="flex items-center gap-2 text-[15px] text-[#77717D]">
+                <CheckCircle2 className="h-5 w-5 text-[#249B72]" />
                 No visually similar image groups exceeded the {data.similarityThresholdPercent}% threshold.
               </div>
             ) : (
               <div className="space-y-4">
                 {data.similarGroups.map((grp) => (
-                  <div key={grp.id} className="rounded-xl border border-[#E8EAF2] bg-[#F8FAFC] p-4 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-bold text-[#172033]">Visual Group #{grp.id}</span>
-                      <span className="rounded-full bg-[#7357E8]/10 px-2.5 py-0.5 font-semibold text-[#7357E8]">
+                  <div key={grp.id} className="rounded-2xl border border-[#F0E6E2] bg-[#FFFBF8] p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span className="font-bold text-[#29242D]">Visual Group #{grp.id}</span>
+                      <span className="rounded-full bg-[#F8DCE6] px-3 py-1 text-xs font-bold text-[#D85A75]">
                         Min Pair Similarity: {grp.minSimilarity}%
                         {grp.isAlsoExactDuplicate ? ' (Exact SHA-256 Match)' : ' (Visual Match Only)'}
                       </span>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {grp.items.map((item) => (
-                        <div key={item.id} className="flex items-center gap-3 rounded-lg bg-white p-2.5 border border-[#E8EAF2]">
-                          <img src={item.objectUrl} alt={item.name} className="h-12 w-12 rounded object-cover shrink-0" />
-                          <div className="min-w-0 text-xs">
-                            <p className="truncate font-semibold text-[#172033]">{item.name}</p>
-                            <p className="text-[#64748B]">
+                        <div key={item.id} className="flex items-center gap-3 rounded-xl bg-white p-3 border border-[#F0E6E2]">
+                          <img src={item.objectUrl} alt={item.name} className="h-14 w-14 rounded-lg object-cover shrink-0" />
+                          <div className="min-w-0 text-sm">
+                            <p className="truncate font-bold text-[#29242D]">{item.name}</p>
+                            <p className="text-xs text-[#77717D]">
                               {item.width}×{item.height} • {formatBytes(item.size)}
                             </p>
                           </div>
